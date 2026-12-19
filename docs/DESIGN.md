@@ -146,8 +146,7 @@ shiptrack-modern/
 │   ├── workflows/
 │   │   ├── ci-checks.yml  release-image.yml  deploy-app.yml
 │   │   └── ci-terraform.yml  apply-terraform.yml
-│   ├── scripts/terraform-ci.sh # plan/apply wrapper that masks identifiers
-│   └── dependabot.yml          # github-actions, uv, npm, docker, terraform
+│   └── scripts/terraform-ci.sh # plan/apply wrapper that masks identifiers
 ├── .trivyignore (when a finding is accepted)  .tflint.hcl  .checkov.yaml  .gitleaks.toml  .gitignore
 └── README.md
 ```
@@ -343,7 +342,7 @@ One runtime sits above the router: the traffic engine and a store of shipments, 
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-# Base images pinned by digest; Renovate/Dependabot updates them (REM-14)
+# Base images pinned by digest and updated by hand (REM-14)
 FROM --platform=$BUILDPLATFORM node:24-slim@sha256:<digest> AS web
 # Node version must equal web/.nvmrc
 # npm ci && npm run build in web/ → /web/dist

@@ -44,6 +44,9 @@ Decisions are recorded here, oldest first. Each entry has a status (Planned, Acc
 | 0038 | `api-open-to-additive-change` | Accepted |
 | 0039 | `cloud-and-region-headers` | Accepted |
 | 0040 | `list-proof-of-delivery` | Accepted |
+| 0041 | `stack-version-labels` | Accepted |
+| 0042 | `destroy-all-for-the-modern-stack` | Accepted |
+| 0043 | `archived-with-no-automatic-updates` | Accepted |
 
 ## ADR-0001: fork-strategy
 
@@ -588,3 +591,13 @@ The job has `continue-on-error: true`. A failure shows as a failed job with an e
 The order across repositories is modern, then legacy, then platform. The `/shiptrack/modern/*` parameters are created by the `cluster` root and go with it, which is what the platform's `destroy-all` looks for. The `bootstrap` root is never destroyed by a workflow.
 
 **Consequences:** Every queued message and every image is deleted, and the Prometheus workspace's history with it. The cluster's own KMS key is scheduled for deletion by AWS, not removed at once. The application's data is the platform's and is dealt with there. The load balancer still answers for the platform's target groups but has no modern targets, so after this run the main address has nothing behind it unless legacy is behind it (cutover tooling, platform ADR-0032). That `<PREFIX>-modern-apply` has the delete actions for everything in these roots, that its token reaches the cluster for the add-ons destroy as it does for the apply, and that the controller tags its security groups as step 2 assumes are not yet proven **[VERIFY]**.
+
+## ADR-0043: archived-with-no-automatic-updates
+
+**Status:** Accepted
+
+**Context:** The modern stack is destroyed on AWS (ADR-0042) and the project is finished. The owner archives the repository. Dependabot was still opening pull requests that nothing would merge.
+
+**Decision:** `.github/dependabot.yml` is removed, the open Dependabot pull requests are closed unmerged, and the repository is archived. Dependabot alerts and security updates stay off.
+
+**Consequences:** Nothing updates the dependencies or the digest-pinned base images any more; the versions in `uv.lock`, `web/package-lock.json`, the Dockerfile, and the Terraform lock files are the last ones tested. Reviving the project means unarchiving it and bringing them up to date first. ADR-0036 describes a guard in `ci-terraform` that no longer has anything to skip.
